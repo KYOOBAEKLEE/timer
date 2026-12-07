@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타이머 · 스톱워치(초시계) · 뽀모도로 — 무료 온라인</title>
+<meta name="description" content="설치 없이 바로 쓰는 무료 온라인 타이머·초시계(스톱워치)·뽀모도로 타이머. 다른 탭에 있어도 제때 울리는 알람, 랩타임 기록, 전체화면, 화면 꺼짐 방지까지.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/timer/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="온라인 타이머 · 스톱워치 · 뽀모도로 — 무료">
+<meta property="og:description" content="1·3·5·10분 바로 시작, 다른 탭에서도 제때 울리는 알람, 랩타임 초시계, 25·5분 뽀모도로.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/timer/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+  textarea { width:100%; font-size:1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; font-family:inherit; }
+  button { font-size:1rem; padding:10px 14px; border-radius:8px; border:1px solid var(--c); background:var(--c); color:#fff; font-weight:600; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--c); }
+  .wrap { position:relative; width:min(100%,360px); margin:0 auto; }
+  .wrap svg { display:block; width:100%; height:auto; }
+  .big { font-size:clamp(2.6rem,15vw,4.6rem); font-weight:700; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:.02em; margin:6px 0; color:#1f2328; }
+  .big.end { color:var(--warn); }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:8px 0; }
+  .btns button { min-width:0; }
+  .row > div { min-width:0; }
+  .pre button { padding:8px 12px; }
+  .msg { text-align:center; min-height:1.5em; margin:4px 0; font-weight:600; color:var(--c); }
+  .err { color:var(--warn); font-weight:600; text-align:center; }
+  #fsbox:fullscreen { background:#fff; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+  #fsbox:fullscreen .big { font-size:22vw; }
+  .chk { display:flex; gap:8px; align-items:center; font-weight:400; } .chk input { width:auto; }
+  #laps td { font-variant-numeric:tabular-nums; } #laps td:first-child { text-align:left; } #laps td:nth-child(2) { text-align:right; }
+  .fast { color:var(--ok); } .slow { color:var(--warn); }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>온라인 타이머 · 스톱워치(초시계) · 뽀모도로</h1>
+<p class="sub">설치·가입 없이 바로 쓰는 무료 타이머입니다. 시간은 화면을 몇 번 그렸는지가 아니라 시작 시각과 지금 시각의 차이로 재서, 다른 탭에 가 있다 돌아와도 밀리지 않습니다.</p>
+
+<section class="card" aria-label="타이머">
+  <h2 style="margin-top:0">타이머 (카운트다운)</h2>
+  <div id="fsbox"><p id="tdisp" class="big" aria-live="off">05:00</p><p id="tmsg" class="msg" aria-live="polite"></p></div>
+  <div class="btns pre" aria-label="바로 시작">
+    <button class="ghost" data-m="1">1분</button><button class="ghost" data-m="3">3분</button><button class="ghost" data-m="5">5분</button><button class="ghost" data-m="10">10분</button><button class="ghost" data-m="15">15분</button><button class="ghost" data-m="30">30분</button><button class="ghost" data-m="60">1시간</button>
+  </div>
+  <div class="row"><div><label for="th">시간</label><input id="th" type="number" inputmode="numeric" min="0" max="99" value="0"></div><div><label for="tm">분</label><input id="tm" type="number" inputmode="numeric" min="0" value="5"></div><div><label for="ts">초</label><input id="ts" type="number" inputmode="numeric" min="0" value="0"></div></div>
+  <div class="btns"><button id="tgo">시작</button><button id="tpause" class="ghost">일시정지</button><button id="treset" class="ghost">초기화</button><button id="tfs" class="ghost">전체화면</button></div>
+  <p id="terr" class="err" role="alert"></p>
+  <label class="chk"><input type="checkbox" id="snd" checked> 끝나면 소리 (휴대폰은 진동도)</label>
+</section>
+
+<section class="card" aria-label="스톱워치">
+  <h2 style="margin-top:0">스톱워치 (초시계)</h2>
+  <p id="sdisp" class="big" aria-live="off">00:00.00</p>
+  <div class="btns"><button id="sgo">시작</button><button id="slap" class="ghost">랩</button><button id="sreset" class="ghost">초기화</button></div>
+  <table id="laps" aria-label="랩타임 기록"><thead><tr><th>랩</th><th>구간</th><th>누적</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section class="card" aria-label="뽀모도로 타이머">
+  <h2 style="margin-top:0">뽀모도로 타이머</h2>
+  <p id="pkind" class="msg">집중 1회차</p>
+  <p id="pdisp" class="big" aria-live="off">25:00</p>
+  <div class="row"><div><label for="pf">집중(분)</label><input id="pf" type="number" inputmode="numeric" min="1" max="180" value="25"></div><div><label for="pshort">짧은 휴식</label><input id="pshort" type="number" inputmode="numeric" min="1" max="60" value="5"></div><div><label for="plong">긴 휴식</label><input id="plong" type="number" inputmode="numeric" min="1" max="60" value="15"></div></div>
+  <div class="btns"><button id="pgo">시작</button><button id="ppause" class="ghost">일시정지</button><button id="pskip" class="ghost">다음 구간으로</button><button id="preset" class="ghost">처음부터</button></div>
+  <p class="sub" style="text-align:center">집중 4회마다 긴 휴식. 한 구간이 끝나면 소리와 함께 다음 구간이 자동으로 시작됩니다.</p>
+</section>
+
+<article>
+<h2>왜 이 타이머는 밀리지 않나</h2>
+<p>웹 타이머를 만드는 가장 쉬운 방법은 "1초마다 숫자를 1씩 줄이기"입니다. 그런데 브라우저는 보이지 않는 탭의 타이머를 일부러 느리게 깨웁니다. 크롬은 숨은 탭의 타이머를 최대 1초에 한 번만 깨우고, 5분 넘게 숨어 있고 조용한 탭은 1분에 한 번까지 줄입니다(크롬 88 이후 '집중 제한'). 이러면 1초씩 세는 타이머는 실제보다 느리게 가고, 끝났는데도 알람이 최대 1분 늦게 울립니다.</p>
+<p>이 페이지는 숫자를 세지 않습니다. 시작할 때 "끝나는 시각"을 정해 두고, 화면을 그릴 때마다 <b>끝나는 시각 − 지금 시각</b>으로 남은 시간을 다시 계산합니다. 화면 갱신이 늦게 와도 값은 틀리지 않습니다. 알람은 반복 타이머가 아니라 끝나는 시각에 맞춘 <b>한 번짜리 예약</b>으로 따로 걸어 두어, 집중 제한(반복 예약이 5번 넘게 이어진 경우에만 적용)에 걸리지 않고 1초 안쪽으로 울립니다.</p>
+<p>스톱워치도 같습니다. 시작 시각을 기억해 두고, 일시정지하면 그때까지 쌓인 시간을 저장했다가 다시 시작하면 그 위에 더합니다. 노트북 덮개를 닫았다 열어도 실제로 흐른 시간이 그대로 보입니다.</p>
+
+<h2>사용법</h2>
+<h3>타이머</h3>
+<p>1분·3분·5분·10분·15분·30분·1시간 버튼을 누르면 바로 시작합니다. 다른 시간은 시간·분·초 칸에 적고 '시작'을 누르세요. 90분처럼 분 칸에 60 이상을 적어도 됩니다(1시간 30분). 남은 시간은 브라우저 탭 제목에도 표시되어 다른 탭에서 일하면서 확인할 수 있습니다. '전체화면'을 누르면 숫자만 크게 보여 수업·회의·발표 시간 재기에 좋습니다.</p>
+<h3>스톱워치(초시계)</h3>
+<p>'시작'으로 재기 시작하고, 한 바퀴·한 문제가 끝날 때마다 '랩'을 누르면 구간 시간과 누적 시간이 표에 쌓입니다. 랩이 두 개 이상이면 가장 빠른 구간은 초록, 가장 느린 구간은 빨강으로 표시됩니다. 달리는 중에도 '랩'을 누를 수 있고, 멈춘 상태에서 '시작'을 다시 누르면 이어서 잽니다.</p>
+<h3>뽀모도로</h3>
+<p>뽀모도로 기법은 프란체스코 시릴로가 1980년대 말 토마토 모양 주방 타이머로 공부 시간을 나누면서 만든 시간 관리법입니다. 25분 집중하고 5분 쉬기를 반복하고, 집중 4회마다 길게(자료마다 15~30분) 쉽니다. 이 페이지는 25·5·15분이 기본이고, 공부 시간에 맞게 50·10분 같은 식으로 바꿀 수 있습니다.</p>
+
+<h2>예시</h2>
+<ul>
+<li><b>라면 끓이기 4분</b>: 분 칸에 4를 적고 시작. 냄비 앞을 떠나 다른 탭에서 영상을 봐도 4분 뒤 소리가 납니다.</li>
+<li><b>시험 연습 50분 + 쉬는 시간 10분</b>: 뽀모도로 집중 50, 짧은 휴식 10으로 바꾸고 시작. 4교시를 마치면 긴 휴식이 이어집니다. 집중 4회 기본값(25·5·15)이면 한 묶음이 25×4 + 5×3 + 15 = 130분입니다.</li>
+<li><b>400m 트랙 4바퀴</b>: 스톱워치 시작 후 바퀴마다 '랩'. 1:52, 1:58, 2:05, 1:49처럼 구간이 쌓이고, 4바퀴째가 가장 빠른 구간(초록)으로 표시됩니다.</li>
+<li><b>회의 발표 5분 제한</b>: 5분 버튼 → 전체화면. 발표자가 멀리서도 남은 시간을 볼 수 있습니다.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<h3>휴대폰 화면이 꺼지면 알람이 울리나요?</h3>
+<p>타이머가 도는 동안에는 화면이 저절로 꺼지지 않게 요청합니다(화면 꺼짐 방지, 최신 크롬·사파리 지원). 다만 직접 전원 버튼을 누르거나 다른 앱으로 가면 휴대폰이 웹페이지를 멈춰 소리가 나지 않을 수 있습니다. 페이지로 돌아오면 그 순간 끝난 것을 알리고 0:00을 표시합니다. 몇 시간 뒤 꼭 깨어야 하는 알람은 휴대폰 기본 알람을 쓰세요.</p>
+<h3>소리가 안 나요.</h3>
+<p>브라우저는 사용자가 페이지를 한 번 누르기 전에는 소리를 막습니다. 이 페이지는 '시작'을 누를 때 소리를 준비하므로 시작 버튼으로 켜면 됩니다. 휴대폰이 무음(매너) 모드면 웹 소리가 나지 않을 수 있고, 안드로이드에서는 진동이 함께 울립니다.</p>
+<h3>스톱워치는 얼마나 정확한가요?</h3>
+<p>100분의 1초까지 표시합니다. 기기 시계를 기준으로 재므로 몇 시간 재도 누적 오차가 쌓이지 않습니다. 다만 버튼을 누르는 손의 반응 시간(보통 0.1~0.3초)이 더 큰 오차라, 공식 경기 기록용이 아니라 연습·생활용으로 쓰세요. 재는 도중 기기 시계를 직접 바꾸면 그만큼 어긋납니다.</p>
+<h3>여러 개를 동시에 쓸 수 있나요?</h3>
+<p>타이머·스톱워치·뽀모도로는 서로 따로 돌아서 한꺼번에 켤 수 있습니다. 같은 종류를 두 개 쓰려면 이 페이지를 새 탭에 하나 더 여세요.</p>
+<h3>기록이 저장되나요?</h3>
+<p>아니요. 모든 계산은 기기 안에서만 하고 서버로 보내거나 저장하지 않습니다. 새로고침하면 처음 상태로 돌아갑니다.</p>
+
+<div class="src">
+<b>기준과 출처</b> (확인일 2026-12-07)<br>
+· 숨은 탭 타이머 제한(1초·집중 제한 1분, 반복 예약 5회 이상·5분 이상 숨김·30초 이상 무음일 때): <a href="https://developer.chrome.com/blog/timer-throttling-in-chrome-88">Chrome 개발자 블로그 — Chrome 88 타이머 제한</a><br>
+· 화면 꺼짐 방지: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API">MDN Screen Wake Lock API</a> (2025년 3월부터 주요 브라우저 지원, 탭이 숨으면 자동 해제)<br>
+· 시간 계산: 시작·종료 시각 차(Date.now). 계산식은 node timer.js 자체검사로 검증합니다(시간 표시·일시정지 누적·랩 구간·뽀모도로 순서). 연도별로 바뀌는 기준이 없습니다.<br>
+· 뽀모도로 기법: <a href="https://en.wikipedia.org/wiki/Pomodoro_Technique">위키백과 Pomodoro Technique</a> (25분 집중·5분 휴식, 4회마다 긴 휴식)
+</div>
+
+<h2>다른 도구</h2>
+<a class="next" href="/date-calc/">며칠 남았는지 세기 → 날짜·D-day 계산기</a>
+<a class="next" href="/spin-wheel/">순서·당번 정하기 → 돌림판 돌리기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<!-- tool-nav -->
+<nav aria-label="무료 계산기 전체" style="margin:28px 0 0;padding:14px 16px;border-top:1px solid #d0d7de;font-size:.92rem;line-height:1.9"><b>무료 계산기 전체</b><br><a href="/alba-calc/">주휴수당·알바 월급 계산기</a> · <a href="/salary-calc/">연봉 실수령액 계산기</a> · <a href="/severance-calc/">퇴직금 계산기</a> · <a href="/leave-calc/">연차 계산기</a> · <a href="/savings-calc/">예금·적금 이자 계산기</a> · <a href="/pyeong-calc/">평수 계산기</a> · <a href="/percent-calc/">퍼센트 계산기</a> · <a href="/char-count/">글자수 세기</a> · <a href="/age-calc/">만 나이 계산기</a> · <a href="/brokerage-fee/">중개수수료(복비) 계산기</a> · <a href="/acquisition-tax/">취득세 계산기</a> · <a href="/gift-tax/">증여세 계산기</a> · <a href="/elec-calc/">전기요금 계산기</a> · <a href="/date-calc/">날짜·D-day·영업일 계산기</a> · <a href="/lunar-calc/">음력 양력 변환기</a> · <a href="/loan-calc/">대출 이자 계산기</a> · <a href="/stock-avg/">물타기·평단가 계산기</a> · <a href="/vat-calc/">부가세 계산기</a> · <a href="/discharge-calc/">전역일 계산기</a> · <a href="/bmi-calc/">BMI·비만도 계산기</a> · <a href="/bmr-calc/">기초대사량 계산기</a> · <a href="/ovulation-calc/">배란일·임신 주수 계산기</a> · <a href="/car-tax/">자동차세 계산기</a> · <a href="/yearend-calc/">연말정산 계산기</a> · <a href="/insurance-calc/">4대보험 계산기</a> · <a href="/gpa-calc/">학점 계산기</a> · <a href="/ladder-game/">사다리타기</a> · <a href="/spin-wheel/">돌림판 돌리기</a> · <a href="/unit-convert/">단위 변환기</a> · <a href="/">계산기 모음 홈</a></nav>
+<!-- /tool-nav -->
+<footer>
+  생활·공부용 타이머입니다. 공식 경기 기록이나 안전에 관계된 시간 관리에는 전용 장비를 쓰세요.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/timer.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="timer.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var AC = null, lock = null, TITLE = document.title;
+function unlock() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} }
+function ring() {
+  if (!$('snd').checked) return;
+  if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+  if (!AC) return;
+  for (var i = 0; i < 6; i++) { // 삐-삐-삐 두 번
+    var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * 0.25 + (i > 2 ? 0.4 : 0);
+    o.frequency.value = 880; o.connect(g); g.connect(AC.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.start(t); o.stop(t + 0.2);
+  }
+}
+function wake(on) { // 무언가 돌고 있으면 화면 켜 두기(지원 브라우저만)
+  if (on && !lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {});
+  if (!on && lock) { lock.release(); lock = null; }
+}
+// 타이머: dur(전체 ms), st(경과 상태), alarm(한 번짜리 예약)
+var T = { dur: 300000, st: { acc: 0, at: null }, alarm: null, done: false };
+function tLeft() { return T.dur - elapsed(T.st, Date.now()); }
+function tArm() { clearTimeout(T.alarm); if (T.st.at != null) T.alarm = setTimeout(tTick, Math.max(0, tLeft()) + 5); }
+function tStart(ms) {
+  unlock(); $('terr').textContent = '';
+  if (ms != null || T.done || (T.st.acc === 0 && T.st.at == null)) {
+    try { ms = ms != null ? ms : toMs($('th').value, $('tm').value, $('ts').value); } catch (e) { $('terr').textContent = e.message; return; }
+    T = { dur: ms, st: { acc: 0, at: null }, alarm: null, done: false };
+  }
+  T.st = start(T.st, Date.now()); $('tmsg').textContent = ''; $('tdisp').classList.remove('end'); tArm(); tTick(); wake(true);
+}
+function tTick() {
+  var left = tLeft();
+  if (T.st.at != null && left <= 0 && !T.done) { T.done = true; T.st = pause(T.st, Date.now()); clearTimeout(T.alarm); ring(); $('tmsg').textContent = '시간이 다 됐습니다 (' + fmt(T.dur) + ')'; $('tdisp').classList.add('end'); upWake(); }
+  $('tdisp').textContent = fmtDown(left);
+}
+$('tgo').onclick = function () { tStart(); };
+document.querySelectorAll('.pre button').forEach(function (b) { b.onclick = function () { $('th').value = 0; $('tm').value = b.dataset.m; $('ts').value = 0; tStart(b.dataset.m * 60000); }; });
+$('tpause').onclick = function () { if (T.st.at == null || T.done) return; T.st = pause(T.st, Date.now()); clearTimeout(T.alarm); $('tmsg').textContent = '일시정지 — 시작을 누르면 이어서'; upWake(); };
+$('treset').onclick = function () { clearTimeout(T.alarm); T = { dur: T.dur, st: { acc: 0, at: null }, alarm: null, done: false }; $('tmsg').textContent = ''; $('tdisp').classList.remove('end'); tTick(); upWake(); };
+$('tfs').onclick = function () { var b = $('fsbox'); if (document.fullscreenElement) document.exitFullscreen(); else if (b.requestFullscreen) b.requestFullscreen(); else $('terr').textContent = '이 브라우저는 전체화면을 지원하지 않습니다(아이폰 사파리는 가로로 돌려 보세요).'; };
+// 스톱워치
+var S = { st: { acc: 0, at: null }, marks: [] };
+function sDraw() {
+  $('sdisp').textContent = fmt(elapsed(S.st, Date.now()), true);
+  $('sgo').textContent = S.st.at != null ? '멈춤' : S.st.acc ? '이어서' : '시작';
+  var L = laps(S.marks);
+  $('laps').tBodies[0].innerHTML = L.slice().reverse().map(function (x) { var c = x.n === L.fast ? ' class="fast"' : x.n === L.slow ? ' class="slow"' : ''; return '<tr' + c + '><td>' + x.n + '</td><td>' + fmt(x.lap, true) + '</td><td>' + fmt(x.total, true) + '</td></tr>'; }).join('');
+}
+$('sgo').onclick = function () { var n = Date.now(); S.st = S.st.at != null ? pause(S.st, n) : start(S.st, n); sDraw(); upWake(); };
+$('slap').onclick = function () { var e = elapsed(S.st, Date.now()); if (e > 0 && S.marks.length < 999) { S.marks.push(e); sDraw(); } };
+$('sreset').onclick = function () { S = { st: { acc: 0, at: null }, marks: [] }; sDraw(); upWake(); };
+// 뽀모도로
+var P = { k: 0, st: { acc: 0, at: null }, alarm: null };
+function pCfg() { var n = function (id, d) { var v = Math.round(+$(id).value); return v >= 1 && v <= 180 ? v : d; }; return { focus: n('pf', 25), short: n('pshort', 5), long: n('plong', 15), every: 4 }; }
+function pSeg() { return pomo(P.k, pCfg()); }
+function pLeft() { return pSeg().min * 60000 - elapsed(P.st, Date.now()); }
+function pArm() { clearTimeout(P.alarm); if (P.st.at != null) P.alarm = setTimeout(pTick, Math.max(0, pLeft()) + 5); }
+function pTick() {
+  if (P.st.at != null && pLeft() <= 0) { // 구간 끝 → 다음 구간을 끝난 시각부터 바로 시작
+    var endAt = P.st.at + pSeg().min * 60000 - P.st.acc; ring(); P.k++; P.st = { acc: 0, at: endAt }; pArm();
+  }
+  var g = pSeg();
+  $('pkind').textContent = g.kind === 'focus' ? '집중 ' + g.n + '회차' : g.kind === 'long' ? '긴 휴식 (집중 ' + g.n + '회 완료)' : '짧은 휴식';
+  $('pdisp').textContent = fmtDown(pLeft());
+}
+$('pgo').onclick = function () { unlock(); P.st = start(P.st, Date.now()); pArm(); pTick(); wake(true); };
+$('ppause').onclick = function () { P.st = pause(P.st, Date.now()); clearTimeout(P.alarm); upWake(); };
+$('pskip').onclick = function () { var run = P.st.at != null; P.k++; P.st = { acc: 0, at: run ? Date.now() : null }; pArm(); pTick(); };
+$('preset').onclick = function () { clearTimeout(P.alarm); P = { k: 0, st: { acc: 0, at: null }, alarm: null }; pTick(); upWake(); };
+['pf', 'pshort', 'plong'].forEach(function (id) { $(id).oninput = function () { pArm(); pTick(); }; });
+function upWake() { wake(T.st.at != null || S.st.at != null || P.st.at != null); }
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { tTick(); pTick(); upWake(); } });
+setInterval(function () {
+  tTick(); pTick();
+  if (S.st.at != null) $('sdisp').textContent = fmt(elapsed(S.st, Date.now()), true);
+  document.title = T.st.at != null ? fmtDown(tLeft()) + ' · 타이머' : P.st.at != null ? fmtDown(pLeft()) + ' · 뽀모도로' : TITLE;
+}, 50);
+tTick(); pTick(); sDraw();
+</script>
+</body>
+</html>
